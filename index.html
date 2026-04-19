@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Acesso Municipal - PROETI</title>
+    <style>
+        :root {
+            --primary: #1e40af;
+            --secondary: #059669;
+            --error: #dc2626;
+            --bg: #f1f5f9;
+        }
+
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { background: white; padding: 40px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); max-width: 450px; width: 90%; text-align: center; }
+        
+        .logo-area { font-weight: bold; color: var(--primary); font-size: 24px; margin-bottom: 5px; }
+        .subtitle { color: #64748b; font-size: 14px; margin-bottom: 25px; }
+
+        .input-group { margin-bottom: 20px; text-align: left; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #475569; font-size: 14px; }
+        
+        input { 
+            width: 100%; padding: 14px; border: 2px solid #e2e8f0; border-radius: 10px; 
+            box-sizing: border-box; font-size: 18px; outline: none; text-align: center;
+            letter-spacing: 2px;
+        }
+        
+        input:focus { border-color: var(--primary); }
+
+        .btn-entrar { 
+            width: 100%; padding: 14px; background: var(--primary); color: white; 
+            border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 16px;
+            transition: background 0.3s;
+        }
+        .btn-entrar:hover { background: #1d4ed8; }
+
+        .error-msg { color: var(--error); font-size: 14px; margin-top: 15px; display: none; font-weight: 600; }
+
+        .links-area { 
+            display: none; margin-top: 20px; border-top: 2px solid #f1f5f9; padding-top: 25px; 
+            animation: slideUp 0.4s ease-out;
+        }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .welcome-badge { background: #e0f2fe; color: #0369a1; padding: 8px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; display: inline-block; margin-bottom: 20px; }
+
+        .btn-link { 
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            padding: 16px; margin-bottom: 15px; border-radius: 10px; 
+            text-decoration: none; color: white; font-weight: bold; transition: transform 0.2s;
+        }
+        .btn-sistema { background-color: var(--primary); }
+        .btn-drive { background-color: var(--secondary); }
+        .btn-link:hover { transform: scale(1.02); filter: brightness(1.1); }
+        
+        .sair { background: none; border: none; color: #94a3b8; cursor: pointer; text-decoration: underline; margin-top: 15px; font-size: 13px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="loginSection">
+        <div class="logo-area">PROETI</div>
+        <div class="subtitle">Monitoramento e Execução Financeira</div>
+        
+        <div class="input-group">
+            <label>Código de Acesso do Município:</label>
+            <input type="text" id="codigoInput" placeholder="DIGITE O CÓDIGO" autocomplete="off">
+        </div>
+        <button class="btn-entrar" onclick="validarAcesso()">Acessar Painel</button>
+        <p id="error" class="error-msg">⚠️ Código não reconhecido.</p>
+    </div>
+
+    <div id="linksArea" class="links-area">
+        <div class="welcome-badge" id="nomeMun">MUNICÍPIO</div>
+        
+        <a id="linkS" href="https://proetisedu.github.io/sistema-monitoramento-proeti/" target="_blank" class="btn-link btn-sistema">
+            🌐 Sistema de Execução Financeira
+        </a>
+        
+        <a id="linkD" href="#" target="_blank" class="btn-link btn-drive">
+            📁 Enviar Extratos Bancários (Drive)
+        </a>
+        
+        <button class="sair" onclick="location.reload()">Sair do sistema</button>
+    </div>
+</div>
+
+<script>
+    const baseMunicipios = [
+        { nome: "Afonso Claudio", codigo: "AFO1-26", linkDrive: "https://drive.google.com/drive/folders/1IQFB_k9JCyWBIajhdUyMY8dtDBBEjprC?usp=sharing" },
+        { nome: "Águia Branca", codigo: "AGU2-26", linkDrive: "https://drive.google.com/drive/folders/1zpFDieRvmaH0BoVkf_yV6pbbUk1gnZ-k?usp=sharing" },
+        { nome: "Alegre", codigo: "ALE3-26", linkDrive: "https://drive.google.com/drive/folders/1655F8P6Lb73jHEhLzZhIt4O42drDzOFD?usp=sharing" },
+        { nome: "Alfredo Chaves", codigo: "ALF4-26", linkDrive: "https://drive.google.com/drive/folders/16tQ6b1pTHKROWnla5wpzmr-nX1EH2hGC?usp=sharing" },
+        { nome: "Alto Rio Novo", codigo: "ARN5-26", linkDrive: "https://drive.google.com/drive/folders/1vWF1ZfdoiLZVkjPsBj7ZoXW10AYt6YRH?usp=sharing" },
+        { nome: "Anchieta", codigo: "ANC6-26", linkDrive: "https://drive.google.com/drive/folders/1kTHdHXHcpLkhVPaNZsPHFuesSNBwwvKU?usp=sharing" },
+        { nome: "Aracruz", codigo: "ARA7-26", linkDrive: "https://drive.google.com/drive/folders/1Ll3ZIJ65DpXALdwGJKq93rcmy9txrVDX?usp=sharing" },
+        { nome: "Atílio Vivacqua", codigo: "ATI8-26", linkDrive: "https://drive.google.com/drive/folders/1fWFuVXLtEbbmX9OhbpmTHFUoSXb5iyaA?usp=sharing" },
+        { nome: "Baixo Guandu", codigo: "BAI9-26", linkDrive: "https://drive.google.com/drive/folders/1q_0KYtLhr_CYlAyPlu_F6StaP01xAPte?usp=sharing" },
+        { nome: "Barra de São Francisco", codigo: "BSF10-26", linkDrive: "https://drive.google.com/drive/folders/1vfeOuY0xNjysOM4DYtRyk8P313k9H8rj?usp=sharing" },
+        { nome: "Boa Esperança", codigo: "BOA11-26", linkDrive: "https://drive.google.com/drive/folders/1pB1zdEntqUj-aJ3XPcAEPUWDyxkZrInX?usp=sharing" },
+        { nome: "Bom Jesus do Norte", codigo: "BJN12-26", linkDrive: "https://drive.google.com/drive/folders/1WKBfhD_s_Jcj0SpGXf0AfABJgHDfIiNF?usp=sharing" },
+        { nome: "Cachoeiro de Itapemirim", codigo: "CAC13-26", linkDrive: "https://drive.google.com/drive/folders/1g-3xMvXGe87SUkwSWiKkaM7sPfMdnTGe?usp=sharing" },
+        { nome: "Cariacica", codigo: "CAR14-26", linkDrive: "https://drive.google.com/drive/folders/1dqisd3xub3K5zsXvanj0bHzjk5LwJWZW?usp=sharing" },
+        { nome: "Colatina", codigo: "COL15-26", linkDrive: "https://drive.google.com/drive/folders/1l-PndLtnsy_JTX2nCO-ni2a03RAO8MTt?usp=sharing" },
+        { nome: "Conceição da Barra", codigo: "CBA16-26", linkDrive: "https://drive.google.com/drive/folders/1InDIseJsAmvTPYN-DRxl2Mi0Gl7UHcpc?usp=sharing" },
+        { nome: "Conceição do Castelo", codigo: "CCA17-26", linkDrive: "https://drive.google.com/drive/folders/1KHTITmhdI87zqEiSTTERtl44NRBXo6Ov?usp=sharing" },
+        { nome: "Domingos Martins", codigo: "DOM18-26", linkDrive: "https://drive.google.com/drive/folders/14nDA3bRfBK1GuoKnuwwr6ViMtC6JINyJ?usp=sharing" },
+        { nome: "Dores do Rio Preto", codigo: "DRP19-26", linkDrive: "https://drive.google.com/drive/folders/1g7SWDirKtabbAKiRYE8naTUpKF-4XxcH?usp=sharing" },
+        { nome: "Ecoporanga", codigo: "ECO20-26", linkDrive: "https://drive.google.com/drive/folders/1IKrUZTeG1RQjq7PXC0pJRVO_3L81JO4z?usp=sharing" },
+        { nome: "Fundão", codigo: "FUN21-26", linkDrive: "https://drive.google.com/drive/folders/1wumFYIaQKwXrU03WiOXGEIuCoqmPcliy?usp=sharing" },
+        { nome: "Guaçuí", codigo: "GUA22-26", linkDrive: "https://drive.google.com/drive/folders/1mQWY1mYQX4z2U3RiwwBGGSF9MaeRHp4J?usp=sharing" },
+        { nome: "Guarapari", codigo: "GUA23-27", linkDrive: "https://drive.google.com/drive/folders/1r998JP613aefUWsND3zpXNTMBkRUswJR?usp=sharing" },
+        { nome: "Ibatiba", codigo: "IBA24-26", linkDrive: "https://drive.google.com/drive/folders/1LUhhT0M2rz_FK_zuLGRIGgoPZNOBzcdK?usp=sharing" },
+        { nome: "Ibiraçu", codigo: "IBI25-26", linkDrive: "https://drive.google.com/drive/folders/1vsKeqnRQHmrUiHqeCiB9t08D0NFdjTqP?usp=sharing" },
+        { nome: "Ibitirama", codigo: "IBI26-27", linkDrive: "https://drive.google.com/drive/folders/16yZ_Zdk-2GxVHxk1HECzSWxvtYt9MC7H?usp=sharing" },
+        { nome: "Iconha", codigo: "ICO27-26", linkDrive: "https://drive.google.com/drive/folders/14Kuhj5sP2QPKkomsG_AqU8f7BkBdlCDf?usp=sharing" },
+        { nome: "Irupi", codigo: "IRU28-26", linkDrive: "https://drive.google.com/drive/folders/1slsZ0RZoF0cKSrECO3QgegcBl-Dd0Gms?usp=sharing" },
+        { nome: "Itaguaçu", codigo: "ITA29-26", linkDrive: "https://drive.google.com/drive/folders/1F5U7WGSamxgPEkB8bOuNCW86GEtbAvbC?usp=sharing" },
+        { nome: "Itapemirim", codigo: "ITA30-27", linkDrive: "https://drive.google.com/drive/folders/1Vq3aZk_5pmiI8-ssZLbhaGpKNQve6-6f?usp=sharing" },
+        { nome: "Itarana", codigo: "ITA31-28", linkDrive: "https://drive.google.com/drive/folders/18DpIdMJ7TDD1U_kWZsD7M3OdnbxaY8-0?usp=sharing" },
+        { nome: "Iuna", codigo: "IUN32-26", linkDrive: "https://drive.google.com/drive/folders/1F0PfC8UTUWGKJ-HAzx3ZLH6qhX-3RTn1?usp=sharing" },
+        { nome: "Jaguaré", codigo: "JAG33-26", linkDrive: "https://drive.google.com/drive/folders/1gyrK5dWzEeBONjM5YUG2nLpJnDii-7Hs?usp=sharing" },
+        { nome: "Jerônimo Monteiro", codigo: "JER34-26", linkDrive: "https://drive.google.com/drive/folders/16h5ifPKXjzntQknqLuOB1TOwwuDI5mMR?usp=sharing" },
+        { nome: "João Neiva", codigo: "JOA35-26", linkDrive: "https://drive.google.com/drive/folders/14XwHgcDo-Y4c932B9mE5mqz86L2Uaena?usp=sharing" },
+        { nome: "Laranja da Terra", codigo: "LAR36-26", linkDrive: "https://drive.google.com/drive/folders/1-1XWNnSOGG43cGGX0Av4uYZmKvY-nTDe?usp=sharing" },
+        { nome: "Linhares", codigo: "LIN37-26", linkDrive: "https://drive.google.com/drive/folders/1Xi8ecdQxxCAtMVO7K4uIBb1juucMKTKl?usp=sharing" },
+        { nome: "Mantenópolis", codigo: "MAN38-26", linkDrive: "https://drive.google.com/drive/folders/1OjsBjeBTbs5IYZi4poGRDURYk1WeE5HV?usp=sharing" },
+        { nome: "Marataizes", codigo: "MAR39-26", linkDrive: "https://drive.google.com/drive/folders/17sNCmga2ry1SPge0kSfndBgbBKSjMqpG?usp=sharing" },
+        { nome: "Marechal Floriano", codigo: "MFL40-26", linkDrive: "https://drive.google.com/drive/folders/1KqZgBV6L_nsN7CAFMZwBAXPmhFiYHTG9?usp=sharing" },
+        { nome: "Marilândia", codigo: "MAR41-27", linkDrive: "https://drive.google.com/drive/folders/1qrQAyeXqF195Gutzy132FlEoIWXvq4qK?usp=sharing" },
+        { nome: "Mimoso do Sul", codigo: "MIM42-26", linkDrive: "https://drive.google.com/drive/folders/1MvFr-X8ruuOpplwei7RUP2WqZDb4RsQA?usp=sharing" },
+        { nome: "Montanha", codigo: "MON43-26", linkDrive: "https://drive.google.com/drive/folders/1GPIr_xDurAxydqFC6HbPGA-vgB2mpK21?usp=sharing" },
+        { nome: "Muniz freire", codigo: "MUN44-26", linkDrive: "https://drive.google.com/drive/folders/1jaOEGB992ZYqsD1JGITH_YmndW1yYfOe?usp=sharing" },
+        { nome: "Muqui", codigo: "MUQ45-26", linkDrive: "https://drive.google.com/drive/folders/1EcyhcHTditHyrnYq5tAc58IhIgy4KSK7?usp=sharing" },
+        { nome: "Nova Venécia", codigo: "NVN46-26", linkDrive: "https://drive.google.com/drive/folders/1uU0fTq2e8rDX6u-trNd106XdWpjoDb5_?usp=sharing" },
+        { nome: "Pancas", codigo: "PAN47-26", linkDrive: "https://drive.google.com/drive/folders/1BPYZAVDJQbmh1rM1zQuoe2uLIEABXD3l?usp=sharing" },
+        { nome: "Pedro Canário", codigo: "PCA48-26", linkDrive: "https://drive.google.com/drive/folders/1VyIBbPegVTguW6pXoffVKS5shT4ae_cU?usp=sharing" },
+        { nome: "Pinheiros", codigo: "PIN49-26", linkDrive: "https://drive.google.com/drive/folders/1rf2uK9ozjkcYcyf16xcL4qzhwpArmlB2?usp=sharing" },
+        { nome: "Piuma", codigo: "PIM50-26", linkDrive: "https://drive.google.com/drive/folders/1IOBShp-QeD-BKvz_QuiDlV-m5HQtqmG8?usp=sharing" },
+        { nome: "Rio Novo do Sul", codigo: "RNS51-26", linkDrive: "https://drive.google.com/drive/folders/1ifSK580v6NgoY0L4DmpDD_xpqBIQ-ZmT?usp=sharing" },
+        { nome: "Santa Leopoldina", codigo: "SLE52-26", linkDrive: "https://drive.google.com/drive/folders/16SXQKrcd4IYWdfArsxvlqwM7pUvy1zWF?usp=sharing" },
+        { nome: "Santa Maria de Jetibá", codigo: "SMJ53-26", linkDrive: "https://drive.google.com/drive/folders/1RWcHlL6qruTQUsRd36lb_Fh2bNhzfxFH?usp=sharing" },
+        { nome: "Santa Teresa", codigo: "STE54-26", linkDrive: "https://drive.google.com/drive/folders/194Z1a465GWg6MOj2bZx917LDhwCIHyit?usp=sharing" },
+        { nome: "São Domingos do Norte", codigo: "SDN55-26", linkDrive: "https://drive.google.com/drive/folders/1uP_nA8tBrwnyDs2-ZDGBFn-A1G6wwLHY?usp=sharing" },
+        { nome: "São Gabriel da Palha", codigo: "SGP56-26", linkDrive: "https://drive.google.com/drive/folders/12tWU7BcOQe66dIQ9sz9RCuxlt0Mg8Z-r?usp=sharing" },
+        { nome: "São José do Calçado", codigo: "SJC57-26", linkDrive: "https://drive.google.com/drive/folders/1oE4VZpBYMEAQjwNIy1YRgNRAo76c3rAg?usp=sharing" },
+        { nome: "São Mateus", codigo: "SMA58-26", linkDrive: "https://drive.google.com/drive/folders/1MReCGiME0bbiYmWpBJFjeA2M99vAs6sa?usp=sharing" },
+        { nome: "São Roque do Canaã", codigo: "SRC59-26", linkDrive: "https://drive.google.com/drive/folders/1hPxTHc5H2qh9LBkNOf_iP7kIJG2gM2b-?usp=sharing" },
+        { nome: "Serra", codigo: "SER60-26", linkDrive: "https://drive.google.com/drive/folders/1mTAreTlTmTyluoKe1_uwRbuO0505jTN0?usp=sharing" },
+        { nome: "Vargem Alta", codigo: "VAL61-26", linkDrive: "https://drive.google.com/drive/folders/1K6iw9qPhcl2sFB47-uZVeHT9E6lAkIrT?usp=sharing" },
+        { nome: "Viana", codigo: "VIA62-26", linkDrive: "https://drive.google.com/drive/folders/1g1VYRl9m7UZJf6TtCyySJcsPzWvWxYAD?usp=sharing" },
+        { nome: "Vila Pavão", codigo: "VPA63-26", linkDrive: "https://drive.google.com/drive/folders/1ewDF6g7-cWlx4Ex5frQTL-LVPryvB0mr?usp=sharing" },
+        { nome: "Vila Valério", codigo: "VVA64-26", linkDrive: "https://drive.google.com/drive/folders/1uSvn0MTHseljo2ChykalVWQxqTVJvfkL?usp=sharing" },
+        { nome: "Vila Velha", codigo: "VVE65-26", linkDrive: "https://drive.google.com/drive/folders/1iPAY3sc0T0zv876xIGTGNhWYpSUucSXf?usp=sharing" },
+        { nome: "Vitória", codigo: "VIT66-26", linkDrive: "https://drive.google.com/drive/folders/1v2nT0SwNWCFePq8FZPnlWaSFkNua4Zg2?usp=sharing" }
+    ];
+
+    function validarAcesso() {
+        const input = document.getElementById('codigoInput').value.trim().toUpperCase();
+        const error = document.getElementById('error');
+        const loginSection = document.getElementById('loginSection');
+        const linksArea = document.getElementById('linksArea');
+        const nomeMun = document.getElementById('nomeMun');
+        const linkD = document.getElementById('linkD');
+
+        const municipio = baseMunicipios.find(m => m.codigo === input);
+
+        if (municipio) {
+            error.style.display = 'none';
+            loginSection.style.display = 'none';
+            nomeMun.innerText = "MUNICÍPIO DE " + municipio.nome.toUpperCase();
+            linkD.href = municipio.linkDrive;
+            linksArea.style.display = 'block';
+        } else {
+            error.style.display = 'block';
+        }
+    }
+
+    document.getElementById("codigoInput").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            validarAcesso();
+        }
+    });
+</script>
+
+</body>
+</html>
